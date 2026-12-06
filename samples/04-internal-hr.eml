@@ -1,0 +1,35 @@
+Return-Path: <hr@bluepeakfreight.test>
+Received: from mail01.bluepeakfreight.test (mail01.bluepeakfreight.test
+ [10.20.1.15]) by mx.bluepeakfreight.test with ESMTPS; Wed, 04 Nov 2026
+ 14:00:00 +0000
+Received: from hr01.bluepeakfreight.test (hr01.bluepeakfreight.test
+ [10.20.4.33]) by mail01.bluepeakfreight.test with ESMTPS; Wed, 04 Nov 2026
+ 14:00:00 +0000
+Authentication-Results: mx.bluepeakfreight.test; spf=pass
+ smtp.mailfrom=bluepeakfreight.test; dkim=pass header.d=bluepeakfreight.test;
+ dmarc=pass header.from=bluepeakfreight.test
+From: Bluepeak HR <hr@bluepeakfreight.test>
+To: All Staff <all-staff@bluepeakfreight.test>
+Subject: Open enrollment starts Monday
+Date: Wed, 04 Nov 2026 13:59:58 +0000
+Message-ID: <b0f9edbcdd99.3@bluepeakfreight.test>
+MIME-Version: 1.0
+Content-Type: multipart/alternative; boundary="=_04_0"
+
+--=_04_0
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: quoted-printable
+
+Open enrollment starts Monday. Details: https://hr.bluepeakfreight.test/benef=
+its
+
+--=_04_0
+Content-Type: text/html; charset="utf-8"
+Content-Transfer-Encoding: quoted-printable
+MIME-Version: 1.0
+
+<html><body><p>Open enrollment starts Monday.</p><p>Details on <a href=3D"htt=
+ps://hr.bluepeakfreight.test/benefits">hr.bluepeakfreight.test/benefits</a></=
+p></body></html>
+
+--=_04_0--

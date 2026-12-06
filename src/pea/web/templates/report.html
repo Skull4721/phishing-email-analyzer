@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+{% block title %}{{ r.verdict }} - Phishing Email Analyzer{% endblock %}
+{% block content %}
+{% set vclass = r.verdict | lower | replace(' ', '-') %}
+<section class="verdict verdict-{{ vclass }}">
+  <div>
+    <div class="vlabel">Verdict</div>
+    <div class="vtext">{{ r.verdict }}</div>
+    <div class="vsource">Analyzed {{ source }}</div>
+  </div>
+  <div class="score">
+    <div class="snum">{{ r.score }}<span>/100</span></div>
+    <div class="bar" aria-hidden="true">
+      <div class="fill fill-{{ vclass }} w{{ (r.score // 5) * 5 }}"></div>
+    </div>
+    <div class="thresholds">Suspicious &ge; {{ r.summary.thresholds.suspicious }} &middot;
+      Malicious &ge; {{ r.summary.thresholds.malicious }}</div>
+  </div>
+</section>
+
+<section class="card meta">
+  <dl>
+    <dt>Subject</dt><dd>{{ r.summary.subject or "(none)" }}</dd>
+    <dt>From</dt><dd>{{ r.summary.from or "(none)" }}</dd>
+    {% if r.summary.reply_to %}<dt>Reply-To</dt><dd>{{ r.summary.reply_to | join(", ") }}</dd>{% endif %}
+    <dt>Return-Path</dt><dd>{{ r.summary.return_path or "(none)" }}</dd>
+    <dt>Date</dt><dd>{{ r.summary.date or "(none)" }}</dd>
+    <dt>Message-ID</dt><dd class="mono">{{ r.summary.message_id or "(none)" }}</dd>
+  </dl>
+</section>
+
+<div class="grid2 wide-left">
+  <section class="card">
+    <h2>Why: {{ r.findings | selectattr("weight", "gt", 0) | list | length }} risk signals</h2>
+    <ol class="findings">
+      {% for f in r.findings %}
+      <li class="finding sev-{{ f.severity }}">
+        <div class="fhead">
+          <span class="sev">{{ f.severity }}</span>
+          <span class="ftitle">{{ f.title }}</span>
+          <span class="fweight">{{ "%+d" | format(f.weight) }}</span>
+        </div>
+        <p>{{ f.explanation }}</p>
+        {% if f.evidence %}
+        <ul class="evidence">{% for e in f.evidence %}<li>{{ e }}</li>{% endfor %}</ul>
+        {% endif %}
+        <div class="rule">{{ f.rule_id }}{% if f.techniques %} &middot; {{ f.techniques | join(", ") }}{% endif %}</div>
+      </li>
+      {% else %}
+      <li class="finding">No findings.</li>
+      {% endfor %}
+    </ol>
+  </section>
+
+  <div>
+    <section class="card">
+      <h2>Recommended actions</h2>
+      <ol class="actions">{% for a in r.recommended_actions %}<li>{{ a }}</li>{% endfor %}</ol>
+    </section>
+
+    {% if r.mitre_attack %}
+    <section class="card">
+      <h2>MITRE ATT&amp;CK</h2>
+      <ul class="mitre">
+        {% for t in r.mitre_attack %}
+        <li><span class="mono">{{ t.id }}</span> {{ t.name }}</li>
+        {% endfor %}
+      </ul>
+    </section>
+    {% endif %}
+
+    {% if r.summary.attachments %}
+    <section class="card">
+      <h2>Attachments (not opened)</h2>
+      <ul class="plain">
+        {% for a in r.summary.attachments %}
+        <li><strong>{{ a.filename or "(no name)" }}</strong> &middot; {{ a.content_type }} &middot; {{ a.size }} bytes
+          <div class="mono small">SHA-256 {{ a.sha256 }}</div></li>
+        {% endfor %}
+      </ul>
+    </section>
+    {% endif %}
+
+    {% if r.summary.links %}
+    <section class="card">
+      <h2>Links (de-fanged, not visited)</h2>
+      <ul class="plain">
+        {% for l in r.summary.links %}
+        <li><span class="mono small">{{ l.url }}</span>{% if l.text %}<div class="small muted">shown as: {{ l.text }}</div>{% endif %}</li>
+        {% endfor %}
+      </ul>
+    </section>
+    {% endif %}
+
+    {% if r.summary.parse_warnings %}
+    <section class="card">
+      <h2>Parser warnings</h2>
+      <ul class="plain">{% for w in r.summary.parse_warnings %}<li>{{ w }}</li>{% endfor %}</ul>
+    </section>
+    {% endif %}
+  </div>
+</div>
+<p><a class="button-link" href="/">Analyze another message</a></p>
+{% endblock %}

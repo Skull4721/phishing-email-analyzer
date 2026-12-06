@@ -1,0 +1,20 @@
+Return-Path: <notify@parcelpoint.test>
+Received: from edge.bluepeakfreight.test (edge.bluepeakfreight.test
+ [10.20.0.5]) by mx.bluepeakfreight.test with ESMTPS; Wed, 04 Nov 2026
+ 12:30:01 +0000
+Received: from out.parcelpoint.test (out.parcelpoint.test [198.51.100.71]) by
+ edge.bluepeakfreight.test with ESMTPS; Wed, 04 Nov 2026 12:30:00 +0000
+Authentication-Results: mx.bluepeakfreight.test; spf=pass
+ smtp.mailfrom=parcelpoint.test; dkim=pass header.d=parcelpoint.test;
+ dmarc=pass header.from=parcelpoint.test
+From: ParcelPoint <notify@parcelpoint.test>
+To: Sam Lee <sam.lee@bluepeakfreight.test>
+Subject: Your ParcelPoint shipment 1Z-77-4410 is out for delivery
+Date: Wed, 04 Nov 2026 12:29:58 +0000
+Message-ID: <9f570677d0dc.4@parcelpoint.test>
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 7bit
+MIME-Version: 1.0
+
+Your shipment is out for delivery today.
+Track it: https://track.parcelpoint.test/1Z-77-4410

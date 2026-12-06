@@ -1,0 +1,67 @@
+Return-Path: <sam.lee@bluepeakfreight.test>
+Received: from mail01.bluepeakfreight.test (mail01.bluepeakfreight.test
+ [10.20.1.15]) by mx.bluepeakfreight.test with ESMTPS; Wed, 04 Nov 2026
+ 07:30:00 +0000
+Received: from ws-118.bluepeakfreight.test (ws-118.bluepeakfreight.test
+ [10.20.4.33]) by mail01.bluepeakfreight.test with ESMTPS; Wed, 04 Nov 2026
+ 07:30:00 +0000
+Authentication-Results: mx.bluepeakfreight.test; spf=pass
+ smtp.mailfrom=bluepeakfreight.test; dkim=pass header.d=bluepeakfreight.test;
+ dmarc=pass header.from=bluepeakfreight.test
+From: Sam Lee <sam.lee@bluepeakfreight.test>
+To: Phishing Reports <phishing@bluepeakfreight.test>
+Subject: Fwd: Password expires today (reported as phishing)
+Date: Wed, 04 Nov 2026 07:29:58 +0000
+Message-ID: <93d18256657d.17@bluepeakfreight.test>
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="=_18_0"
+
+--=_18_0
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 7bit
+
+Reported via the Report Phishing button.
+
+--=_18_0
+Content-Type: message/rfc822; boundary="=_18_2"
+Content-Transfer-Encoding: 8bit
+MIME-Version: 1.0
+Content-Disposition: attachment
+
+Return-Path: <helpdesk@it-portal-support.test>
+Received: from edge.bluepeakfreight.test (edge.bluepeakfreight.test
+ [10.20.0.5]) by mx.bluepeakfreight.test with ESMTPS; Wed, 04 Nov 2026
+ 07:00:02 +0000
+Received: from it-portal-support.test (it-portal-support.test [203.0.113.88])
+ by edge.bluepeakfreight.test with ESMTPS; Wed, 04 Nov 2026 07:00:00 +0000
+Authentication-Results: mx.bluepeakfreight.test; spf=fail
+ smtp.mailfrom=it-portal-support.test; dkim=none
+ header.d=it-portal-support.test; dmarc=fail
+ header.from=it-portal-support.test
+From: IT Help Desk <helpdesk@it-portal-support.test>
+To: Sam Lee <sam.lee@bluepeakfreight.test>
+Subject: Password expires today
+Date: Wed, 04 Nov 2026 07:00:00 +0000
+Message-ID: <71f46a7d8317.17@it-portal-support.test>
+MIME-Version: 1.0
+Content-Type: multipart/alternative; boundary="=_18_3"
+
+--=_18_3
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 7bit
+
+Your password expires today. Keep your password: sign in below.
+
+--=_18_3
+Content-Type: text/html; charset="utf-8"
+Content-Transfer-Encoding: quoted-printable
+MIME-Version: 1.0
+
+<html><body><p>Your password expires today.</p><form action=3D"http://it-port=
+al-support.test/keep.php" method=3D"post"><input name=3D"user"><input name=3D=
+"pass" type=3D"password"><button>Keep my password</button></form></body></htm=
+l>
+
+--=_18_3--
+
+--=_18_0--

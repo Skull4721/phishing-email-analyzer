@@ -1,0 +1,41 @@
+Return-Path: <billing@ledgerlyne.test>
+Received: from edge.bluepeakfreight.test (edge.bluepeakfreight.test
+ [10.20.0.5]) by mx.bluepeakfreight.test with ESMTPS; Mon, 02 Nov 2026
+ 13:01:12 +0000
+Received: from smtp.ledgerlyne.test (smtp.ledgerlyne.test [198.51.100.44]) by
+ edge.bluepeakfreight.test with ESMTPS; Mon, 02 Nov 2026 13:01:10 +0000
+Authentication-Results: mx.bluepeakfreight.test; spf=pass
+ smtp.mailfrom=ledgerlyne.test; dkim=pass header.d=ledgerlyne.test; dmarc=pass
+ header.from=ledgerlyne.test
+From: Ledgerlyne Billing <billing@ledgerlyne.test>
+To: Accounts Payable <ap@bluepeakfreight.test>
+Subject: Ledgerlyne invoice INV-20431 for October
+Date: Mon, 02 Nov 2026 13:01:08 +0000
+Message-ID: <139a0ce8c872.2@ledgerlyne.test>
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="=_03_0"
+
+--=_03_0
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: quoted-printable
+
+Hello,
+
+Please find attached invoice INV-20431 for your October subscription. Payment=
+ terms are net 30 as usual.
+
+You can also view it in your account at https://app.ledgerlyne.test/invoices/=
+INV-20431
+
+Ledgerlyne Billing
+
+--=_03_0
+Content-Type: application/pdf
+Content-Transfer-Encoding: base64
+Content-Disposition: attachment; filename="INV-20431.pdf"
+MIME-Version: 1.0
+
+JVBERi0xLjQKJSBTeW50aGV0aWMgc2FtcGxlIGRvY3VtZW50IGZvciBwaGlzaGluZy1lbWFpbC1h
+bmFseXplcgolJUVPRgo=
+
+--=_03_0--

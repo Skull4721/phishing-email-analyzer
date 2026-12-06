@@ -1,0 +1,46 @@
+Return-Path: <mailer@bulk-relay.test>
+Received: from edge.bluepeakfreight.test (edge.bluepeakfreight.test
+ [10.20.0.5]) by mx.bluepeakfreight.test with ESMTPS; Mon, 02 Nov 2026
+ 07:22:14 +0000
+Received: from vps-31.bulk-relay.test (vps-31.bulk-relay.test [203.0.113.77])
+ by edge.bluepeakfreight.test with ESMTPS; Mon, 02 Nov 2026 07:22:10 +0000
+Authentication-Results: mx.bluepeakfreight.test; spf=softfail
+ smtp.mailfrom=ledgerlyne-billing.test; dkim=none
+ header.d=ledgerlyne-billing.test; dmarc=none
+ header.from=ledgerlyne-billing.test
+From: Ledgerlyne Accounts <accounts@ledgerlyne-billing.test>
+To: Accounts Payable <ap@bluepeakfreight.test>
+Subject: PAST DUE: Ledgerlyne invoice INV-88412 - action required
+Date: Mon, 02 Nov 2026 07:22:10 +0000
+Message-ID: <8b431c56cd4f.7@bulk-relay.test>
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="=_08_0"
+
+--=_08_0
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: quoted-printable
+
+Dear customer,
+
+Your invoice INV-88412 is past due. Open the attached invoice and enable edit=
+ing to view the amount. Failure to pay within 24 hours will lead to legal act=
+ion.
+
+Ledgerlyne Accounts
+
+--=_08_0
+Content-Type: application/vnd.ms-word.document.macroEnabled.12
+Content-Transfer-Encoding: base64
+Content-Disposition: attachment; filename="INV-88412.docm"
+MIME-Version: 1.0
+
+UEsDBBQAAAAAAABAYV3HHBc8CAAAAAgAAAATAAAAW0NvbnRlbnRfVHlwZXNdLnhtbDxUeXBlcy8+
+UEsDBBQAAAAAAABAYV0Ww3oZBAAAAAQAAAARAAAAd29yZC9kb2N1bWVudC54bWw8dy8+UEsDBBQA
+AAAAAABAYV2GBHKPPAAAADwAAAATAAAAd29yZC92YmFQcm9qZWN0LmJpbkhhcm1sZXNzIHN5bnRo
+ZXRpYyBwbGFjZWhvbGRlciBieXRlcy4gVGhpcyBpcyBub3QgYSBwcm9ncmFtLlBLAQIUAxQAAAAA
+AABAYV3HHBc8CAAAAAgAAAATAAAAAAAAAAAAAACAAQAAAABbQ29udGVudF9UeXBlc10ueG1sUEsB
+AhQDFAAAAAAAAEBhXRbDehkEAAAABAAAABEAAAAAAAAAAAAAAIABOQAAAHdvcmQvZG9jdW1lbnQu
+eG1sUEsBAhQDFAAAAAAAAEBhXYYEco88AAAAPAAAABMAAAAAAAAAAAAAAIABbAAAAHdvcmQvdmJh
+UHJvamVjdC5iaW5QSwUGAAAAAAMAAwDBAAAA2QAAAAAA
+
+--=_08_0--

@@ -1,0 +1,24 @@
+Return-Path: <priya.raman@bluepeakfreight.test>
+Received: from mail01.bluepeakfreight.test (mail01.bluepeakfreight.test
+ [10.20.1.15]) by mx.bluepeakfreight.test with ESMTPS; Thu, 05 Nov 2026
+ 17:45:00 +0000
+Received: from ws-221.bluepeakfreight.test (ws-221.bluepeakfreight.test
+ [10.20.4.33]) by mail01.bluepeakfreight.test with ESMTPS; Thu, 05 Nov 2026
+ 17:45:00 +0000
+Authentication-Results: mx.bluepeakfreight.test; spf=pass
+ smtp.mailfrom=bluepeakfreight.test; dkim=pass header.d=bluepeakfreight.test;
+ dmarc=pass header.from=bluepeakfreight.test
+From: Priya Raman <priya.raman@bluepeakfreight.test>
+To: Sam Lee <sam.lee@bluepeakfreight.test>
+Subject: Team lunch Friday?
+Date: Thu, 05 Nov 2026 17:44:50 +0000
+Message-ID: <383b98c5181d.5@bluepeakfreight.test>
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 7bit
+MIME-Version: 1.0
+
+Hi Sam,
+
+Are we still on for the team lunch Friday at noon?
+
+Priya

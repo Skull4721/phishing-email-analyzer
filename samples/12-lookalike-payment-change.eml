@@ -1,0 +1,30 @@
+Return-Path: <billing@ledgerlyne.example>
+Received: from edge.bluepeakfreight.test (edge.bluepeakfreight.test
+ [10.20.0.5]) by mx.bluepeakfreight.test with ESMTPS; Thu, 05 Nov 2026
+ 10:00:03 +0000
+Received: from mail.ledgerlyne.example (mail.ledgerlyne.example
+ [203.0.113.90]) by edge.bluepeakfreight.test with ESMTPS; Thu, 05 Nov 2026
+ 10:00:00 +0000
+Authentication-Results: mx.bluepeakfreight.test; spf=pass
+ smtp.mailfrom=ledgerlyne.example; dkim=none header.d=ledgerlyne.example;
+ dmarc=none header.from=ledgerlyne.example
+From: Ledgerlyne Billing <billing@ledgerlyne.example>
+To: Accounts Payable <ap@bluepeakfreight.test>
+Reply-To: Ledgerlyne Billing <ledgerlyne.billing@freemail.test>
+Subject: Updated bank details for Ledgerlyne payments
+Date: Thu, 05 Nov 2026 10:00:00 +0000
+Message-ID: <a492c94b3579.11@ledgerlyne.example>
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: quoted-printable
+MIME-Version: 1.0
+
+Hello AP team,
+
+Please note our bank details have changed. All future payments, including inv=
+oice INV-20431, should be sent to the new account details below. This is time=
+ sensitive, please confirm once updated.
+
+Bank: Example Trust
+Account: 00000000 (synthetic)
+
+Ledgerlyne Billing

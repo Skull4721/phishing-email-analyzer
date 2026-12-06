@@ -1,0 +1,92 @@
+[
+  {
+    "file": "01-newsletter.eml",
+    "label": "Likely safe",
+    "description": "Industry newsletter sent through a mailing service (Return-Path differs, DMARC passes)"
+  },
+  {
+    "file": "02-internal-it-maintenance.eml",
+    "label": "Likely safe",
+    "description": "Internal IT notice from the real IT Support mailbox"
+  },
+  {
+    "file": "03-vendor-invoice.eml",
+    "label": "Likely safe",
+    "description": "Real vendor invoice with a PDF, authenticated"
+  },
+  {
+    "file": "04-internal-hr.eml",
+    "label": "Likely safe",
+    "description": "Internal HR notice; link text matches the real destination"
+  },
+  {
+    "file": "05-shipping-notice.eml",
+    "label": "Likely safe",
+    "description": "Genuine delivery notification"
+  },
+  {
+    "file": "06-internal-chat.eml",
+    "label": "Likely safe",
+    "description": "Casual internal mail from a staff member"
+  },
+  {
+    "file": "07-non-utf8-internal.eml",
+    "label": "Likely safe",
+    "description": "Internal note in ISO-8859-1 (non-UTF-8 charset)"
+  },
+  {
+    "file": "08-invoice-phish-macro.eml",
+    "label": "Malicious",
+    "description": "Invoice phishing with a macro-enabled Word file from a lookalike vendor domain"
+  },
+  {
+    "file": "09-credential-harvest.eml",
+    "label": "Malicious",
+    "description": "Credential harvest: homoglyph sender domain, link text vs IP-address href, DMARC fail"
+  },
+  {
+    "file": "10-bec-gift-card.eml",
+    "label": "Malicious",
+    "description": "CEO impersonation gift-card request from a free-mail address (passes SPF/DKIM/DMARC)"
+  },
+  {
+    "file": "11-malicious-attachment.eml",
+    "label": "Malicious",
+    "description": "Fake scanner email with a double-extension executable (harmless placeholder bytes)"
+  },
+  {
+    "file": "12-lookalike-payment-change.eml",
+    "label": "Malicious",
+    "description": "Vendor payment-change fraud from a TLD-swap lookalike with a free-mail Reply-To"
+  },
+  {
+    "file": "13-html-link-mismatch.eml",
+    "label": "Malicious",
+    "description": "Delivery scam: brand mismatch, link text shows the real site but opens another"
+  },
+  {
+    "file": "14-iso-attachment.eml",
+    "label": "Malicious",
+    "description": "Purchase-order lure with a disk-image (.iso) attachment and no authentication results"
+  },
+  {
+    "file": "15-password-zip.eml",
+    "label": "Malicious",
+    "description": "Encrypted ZIP with the password in the body, containing a script"
+  },
+  {
+    "file": "16-file-share-shortener.eml",
+    "label": "Suspicious",
+    "description": "File-share notification via a third-party service with a shortened link"
+  },
+  {
+    "file": "17-reply-to-mismatch.eml",
+    "label": "Suspicious",
+    "description": "Unverified vendor outreach whose replies go to a free-mail address"
+  },
+  {
+    "file": "18-reported-forward.eml",
+    "label": "Malicious",
+    "description": "Report-button wrapper; the attached original has an HTML password form"
+  }
+]

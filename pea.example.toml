@@ -1,0 +1,33 @@
+# Example configuration for phishing-email-analyzer.
+# Copy to pea.toml, edit for your organisation, then:
+#   pea analyze message.eml --config pea.toml
+# or set PEA_CONFIG=pea.toml for the CLI and the web app.
+# Any key you leave out keeps its built-in (demo) default.
+
+# Domains your organisation sends mail from.
+internal_domains = ["corp.example"]
+
+# Domains attackers are likely to imitate: yours, key vendors, your bank.
+protected_domains = ["corp.example", "payroll-vendor.example", "corp-bank.example"]
+
+# People whose names show up in CEO-fraud display names.
+staff_names = ["Alex Director", "Jordan Finance"]
+
+# Domains already seen in normal traffic. Links elsewhere are flagged as "newly seen".
+known_domains = ["corp.example", "payroll-vendor.example", "news-source.example"]
+
+# Third-party messaging / file-sharing services (maps to MITRE T1566.003).
+service_domains = ["fileshare.example"]
+
+# Hostnames that stamp Authentication-Results you trust (your own MX / gateway).
+# Leave empty to trust only the topmost header.
+trusted_authserv_ids = ["mx.corp.example"]
+
+# Verdict thresholds on the 0-100 score.
+suspicious_threshold = 25
+malicious_threshold = 60
+
+[brands]
+# Brand name shown in a display name or subject = domains that may legitimately use it.
+Corp = ["corp.example"]
+PayrollVendor = ["payroll-vendor.example"]

@@ -1,0 +1,40 @@
+Return-Path: <bounce-7731@esp-mailer.example>
+Received: from edge.bluepeakfreight.test (edge.bluepeakfreight.test
+ [10.20.0.5]) by mx.bluepeakfreight.test with ESMTPS; Tue, 03 Nov 2026
+ 15:13:42 +0000
+Received: from out12.esp-mailer.example (out12.esp-mailer.example
+ [198.51.100.20]) by edge.bluepeakfreight.test with ESMTPS; Tue, 03 Nov 2026
+ 15:13:40 +0000
+Authentication-Results: mx.bluepeakfreight.test; spf=pass
+ smtp.mailfrom=freightweekly.example; dkim=pass
+ header.d=freightweekly.example; dmarc=pass header.from=freightweekly.example
+From: Freight Weekly <news@freightweekly.example>
+To: Sam Lee <sam.lee@bluepeakfreight.test>
+Subject: Freight Weekly: diesel prices, port congestion and new HOS guidance
+Date: Tue, 03 Nov 2026 15:13:40 +0000
+Message-ID: <0b41f0dd1b19.0@esp-mailer.example>
+MIME-Version: 1.0
+Content-Type: multipart/alternative; boundary="=_01_0"
+
+--=_01_0
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 7bit
+
+Freight Weekly - issue 212
+
+Diesel averaged slightly lower this week. Read more:
+https://freightweekly.example/issues/212
+
+Unsubscribe: https://freightweekly.example/unsubscribe?u=abc123
+
+--=_01_0
+Content-Type: text/html; charset="utf-8"
+Content-Transfer-Encoding: quoted-printable
+MIME-Version: 1.0
+
+<html><body><h1>Freight Weekly #212</h1><p>Diesel averaged slightly lower.</p=
+><p><a href=3D"https://freightweekly.example/issues/212">Read the full issue<=
+/a></p><p><a href=3D"https://freightweekly.example/unsubscribe?u=3Dabc123">Un=
+subscribe</a></p></body></html>
+
+--=_01_0--

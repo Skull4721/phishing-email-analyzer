@@ -1,0 +1,26 @@
+Return-Path: <it-support@bluepeakfreight.test>
+Received: from mail01.bluepeakfreight.test (mail01.bluepeakfreight.test
+ [10.20.1.15]) by mx.bluepeakfreight.test with ESMTPS; Tue, 03 Nov 2026
+ 16:00:05 +0000
+Received: from helpdesk01.bluepeakfreight.test
+ (helpdesk01.bluepeakfreight.test [10.20.4.33]) by mail01.bluepeakfreight.test
+ with ESMTPS; Tue, 03 Nov 2026 16:00:05 +0000
+Authentication-Results: mx.bluepeakfreight.test; spf=pass
+ smtp.mailfrom=bluepeakfreight.test; dkim=pass header.d=bluepeakfreight.test;
+ dmarc=pass header.from=bluepeakfreight.test
+From: IT Support <it-support@bluepeakfreight.test>
+To: All Staff <all-staff@bluepeakfreight.test>
+Subject: Planned maintenance: VPN unavailable Saturday 22:00-23:00
+Date: Tue, 03 Nov 2026 16:00:05 +0000
+Message-ID: <67221dce95d7.1@bluepeakfreight.test>
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: quoted-printable
+MIME-Version: 1.0
+
+Hi all,
+
+The VPN will be down for patching on Saturday from 22:00 to 23:00. No action =
+is needed. Status updates: https://status.bluepeakfreight.test
+
+Thanks,
+IT Support

@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="intro">
+  <h1>Is this reported email malicious?</h1>
+  <p>Upload the <code>.eml</code> file (or paste the raw source) of a message a user reported.
+    You get a verdict, every reason in plain English, and the next steps for the help desk.</p>
+</section>
+
+{% if error %}<p class="alert" role="alert">{{ error }}</p>{% endif %}
+
+<div class="grid2">
+  <form class="card" method="post" action="/analyze" enctype="multipart/form-data">
+    <h2>Analyze a message</h2>
+    <label for="file">Upload .eml file</label>
+    <input id="file" name="file" type="file" accept=".eml,message/rfc822,text/plain">
+    <p class="or">or</p>
+    <label for="raw">Paste raw message source (headers and body)</label>
+    <textarea id="raw" name="raw" rows="10" spellcheck="false"
+      placeholder="Received: from ...&#10;From: ...&#10;Subject: ..."></textarea>
+    <p class="hint">Limit {{ max_kib }} KiB. In Outlook: open the message, File &rarr; Save As &rarr; .eml
+      (or View &rarr; View message source).</p>
+    <button type="submit">Analyze</button>
+  </form>
+
+  <section class="card">
+    <h2>Try a sample</h2>
+    {% if samples %}
+    <p class="hint">Synthetic emails for the fictional company Bluepeak Freight. Badges show the label each sample was written to represent, not the analyzer output.</p>
+    <ul class="samples">
+      {% for s in samples %}
+      <li>
+        <a href="/samples/{{ s.file | urlencode }}">{{ s.file }}</a>
+        <span class="lbl lbl-{{ s.label | lower | replace(' ', '-') }}">{{ s.label }}</span>
+        <div class="desc">{{ s.description }}</div>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p class="hint">No sample folder found. Set PEA_SAMPLES_DIR to the repository's samples/ folder.</p>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}
