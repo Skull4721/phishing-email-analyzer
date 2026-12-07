@@ -166,6 +166,34 @@ The one miss: `14-iso-attachment.eml` (a purchase-order lure with an `.iso` disk
 
 All sample companies, people and domains are fictional (`.test`, `.example`). Attachment "malware" is harmless placeholder bytes that only start with a file signature such as `MZ`; none of it can run.
 
+## Tech stack
+
+| Area | Tools |
+|---|---|
+| Language | Python 3.11+ (standard-library email parsing) |
+| Web | FastAPI, Uvicorn, Jinja2 |
+| Detection | Header, link, look-alike domain, content and attachment detectors |
+| Mapping | MITRE ATT&CK techniques |
+| Quality | pytest + coverage, Ruff |
+| CI | GitHub Actions |
+
+## Project layout
+
+```text
+src/pea/                 Email parser, detectors, scoring, CLI and web app
+src/pea/detectors/       One module per detection area
+samples/                 Safe and phishing .eml examples
+scripts/make_samples.py  Builds the sample emails
+docs/                    Screenshots
+tests/                   pytest suite
+```
+
+## What CI checks
+
+Every push and pull request runs [GitHub Actions](.github/workflows/ci.yml):
+
+- **Test**: Lint; Test; Accuracy on the synthetic sample set
+
 ## Design decisions and trade-offs
 
 - **Pure detectors.** Each detector is a function from a parsed email to findings. That makes them easy to unit test, easy to add, and easy to explain: a finding is the unit of explanation, not an opaque model score.
