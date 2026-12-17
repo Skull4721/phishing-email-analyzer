@@ -160,9 +160,9 @@ Measured with `pea evaluate samples` on the 18 included emails:
 | Threat detection (Malicious or Suspicious vs Likely safe) | precision 100%, recall 100% |
 | False positives on the 7 benign emails | 0 |
 
-The one miss: `14-iso-attachment.eml` (a purchase-order lure with an `.iso` disk image) was labelled Malicious but scored 50, Suspicious. The disk image (+40) and missing authentication (+10) are the only signals; the text is bland. That is still escalated for review, and I left the weights alone rather than tune them to this one file.
+The one miss: `14-iso-attachment.eml` (a purchase-order lure with an `.iso` disk image) was labelled Malicious but scored 50, Suspicious. The disk image (+40) and missing authentication (+10) are the only signals; the text is bland. The message is still escalated for review; the scoring weights were not changed for this sample.
 
-**Be honest about what this means:** these emails are synthetic and were written by the same person who wrote the detectors, so they test that each detector works as intended, not how the tool performs on real-world mail. Real phishing is more varied, and real legitimate mail is messier (marketing mail with shorteners, vendors with odd routing). Expect more false positives and misses on real traffic until the config and weights are tuned on your own reported-mail history.
+**Evaluation limits:** The synthetic messages were developed alongside the detectors and verify expected rule behavior. They do not establish detection accuracy or false-positive rates on real email. Tune and evaluate the rules on a separate representative dataset before relying on the results operationally.
 
 All sample companies, people and domains are fictional (`.test`, `.example`). Attachment "malware" is harmless placeholder bytes that only start with a file signature such as `MZ`; none of it can run.
 
@@ -213,7 +213,7 @@ Every push and pull request runs [GitHub Actions](.github/workflows/ci.yml):
 - The sample set is small and synthetic (see above).
 - There is no login on the web UI. It is meant to run locally or behind your own SSO/reverse proxy.
 
-## Ideas for later
+## Roadmap
 
 - Optional enrichment plugins (domain age via WHOIS, URL reputation, VirusTotal hash lookup) behind an explicit opt-in flag
 - Read reported mail directly from a shared mailbox (Microsoft Graph / IMAP) and post the verdict to the ticket
