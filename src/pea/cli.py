@@ -34,7 +34,7 @@ def format_report(report: Report) -> str:
         lines.append(f"           {f.explanation}")
         lines.extend(f"           - {ev}" for ev in f.evidence)
     if s["attachments"]:
-        lines += ["", "Attachments (never opened):"]
+        lines += ["", "Attachments (static inspection):"]
         lines += [
             f"  {a['filename']}  {a['size']} bytes  sha256={a['sha256']}" for a in s["attachments"]
         ]

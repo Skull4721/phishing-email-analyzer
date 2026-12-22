@@ -5,13 +5,12 @@ Hostile-input rules:
 - Jinja autoescaping is on for every template; nothing from the email is marked safe.
 - The email's HTML is never rendered; only extracted, de-fanged text is shown.
 - A strict Content-Security-Policy blocks scripts, frames and remote content.
-- Nothing is fetched from the network and nothing is stored on disk.
+- No outbound lookups. Multipart uploads can spool to temporary storage.
 """
 
 from __future__ import annotations
 
 import contextlib
-import json
 import os
 from pathlib import Path
 
@@ -19,12 +18,16 @@ from fastapi import FastAPI, Request
 from fastapi.responses import HTMLResponse, JSONResponse, PlainTextResponse, Response
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
+from starlette.concurrency import run_in_threadpool
 from starlette.datastructures import UploadFile
+from starlette.middleware.trustedhost import TrustedHostMiddleware
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 from pea import __version__
 from pea.analyzer import analyze_bytes
 from pea.config import Config
+from pea.evaluate import load_manifest, read_sample
+from pea.parser import MAX_MESSAGE_BYTES
 
 HERE = Path(__file__).resolve().parent
 DEFAULT_MAX_BYTES = 5 * 1024 * 1024
@@ -73,7 +76,7 @@ class HardeningMiddleware:
         declared = dict(scope.get("headers") or []).get(b"content-length")
         if declared is not None:
             try:
-                too_big = int(declared) > self.max_bytes
+                too_big = not declared.isdigit() or int(declared) > self.max_bytes
             except ValueError:
                 too_big = True
             if too_big:
@@ -118,8 +121,8 @@ def _load_samples(folder: Path) -> list[dict]:
     if not manifest.is_file():
         return []
     try:
-        return json.loads(manifest.read_text(encoding="utf-8"))
-    except (OSError, ValueError):
+        return load_manifest(folder)
+    except (OSError, ValueError, RecursionError):
         return []
 
 
@@ -129,7 +132,16 @@ def create_app(
     samples_dir: Path | None = None,
 ) -> ASGIApp:
     cfg = cfg or Config.load()
-    max_bytes = max_bytes or int(os.environ.get("PEA_MAX_UPLOAD_BYTES", DEFAULT_MAX_BYTES))
+    if max_bytes is None:
+        max_bytes = int(os.environ.get("PEA_MAX_UPLOAD_BYTES", DEFAULT_MAX_BYTES))
+    if not 1 <= max_bytes <= MAX_MESSAGE_BYTES:
+        raise ValueError("Invalid upload limit")
+    if (
+        samples_dir is None
+        and not os.environ.get("PEA_SAMPLES_DIR")
+        and not (HERE.parents[2] / "pyproject.toml").is_file()
+    ):
+        samples_dir = HERE / "samples"
     samples_dir = samples_dir or Path(os.environ.get("PEA_SAMPLES_DIR", DEFAULT_SAMPLES))
     samples = _load_samples(samples_dir)
     sample_files = {s["file"] for s in samples}
@@ -141,6 +153,14 @@ def create_app(
         redoc_url=None,
         openapi_url=None,
     )
+    app.add_middleware(TrustedHostMiddleware, allowed_hosts=["localhost", "127.0.0.1"])
+
+    @app.exception_handler(ValueError)
+    async def invalid_message(request: Request, exc: ValueError):
+        if request.url.path == "/api/analyze":
+            return JSONResponse({"error": "Unreadable message"}, 400)
+        return page(request, "index.html", 400, error="Unreadable message")
+
     templates = Jinja2Templates(directory=HERE / "templates")
     app.mount("/static", StaticFiles(directory=HERE / "static"), name="static")
 
@@ -159,17 +179,17 @@ def create_app(
 
     @app.post("/analyze", response_class=HTMLResponse)
     async def analyze(request: Request) -> HTMLResponse:
-        form = await request.form(max_files=1, max_fields=4, max_part_size=max_bytes)
-        upload = form.get("file")
-        raw = form.get("raw")
-        data = b""
-        source = ""
-        if isinstance(upload, UploadFile) and upload.filename:
-            data = await upload.read(max_bytes + 1)
-            source = f"uploaded file {upload.filename}"
-        elif isinstance(raw, str) and raw.strip():
-            data = raw.encode("utf-8", "replace")
-            source = "pasted message source"
+        async with request.form(max_files=1, max_fields=4, max_part_size=max_bytes) as form:
+            upload = form.get("file")
+            raw = form.get("raw")
+            data = b""
+            source = ""
+            if isinstance(upload, UploadFile) and upload.filename:
+                data = await upload.read(max_bytes + 1)
+                source = f"uploaded file {upload.filename}"
+            elif isinstance(raw, str) and raw.strip():
+                data = raw.encode("utf-8", "replace")
+                source = "pasted message source"
         if not data:
             return page(
                 request,
@@ -184,20 +204,25 @@ def create_app(
                 413,
                 error=f"That message is over the {max_bytes // 1024} KiB limit.",
             )
-        return report_page(request, data, source)
+        return await run_in_threadpool(report_page, request, data, source)
 
     @app.get("/samples/{name}", response_class=HTMLResponse)
-    async def sample(request: Request, name: str) -> HTMLResponse:
+    def sample(request: Request, name: str) -> HTMLResponse:
         if name not in sample_files:  # allow-list: no path traversal possible
             return page(request, "index.html", 404, error="Unknown sample.")
-        return report_page(request, (samples_dir / name).read_bytes(), f"sample {name}")
+        try:
+            data = read_sample(samples_dir, name)
+        except (OSError, ValueError):
+            return page(request, "index.html", 404, error="Unavailable sample.")
+        return report_page(request, data, f"sample {name}")
 
     @app.post("/api/analyze")
     async def api_analyze(request: Request) -> Response:
         data = await request.body()
         if not data.strip():
             return JSONResponse({"error": "Send the raw .eml bytes as the request body."}, 400)
-        return JSONResponse(analyze_bytes(data, cfg).to_dict())
+        report = await run_in_threadpool(analyze_bytes, data, cfg)
+        return JSONResponse(report.to_dict())
 
     @app.get("/healthz")
     async def healthz() -> dict:
@@ -212,6 +237,8 @@ def run() -> None:  # pragma: no cover - thin wrapper used by `python -m pea.web
 
     uvicorn.run(
         create_app(),
-        host=os.environ.get("PEA_HOST", "127.0.0.1"),
+        host="127.0.0.1",
+        access_log=False,
+        proxy_headers=False,
         port=int(os.environ.get("PEA_PORT", "8000")),
     )

@@ -9,13 +9,13 @@
 <body>
   <header class="topbar">
     <a class="brand" href="/">Phishing Email Analyzer</a>
-    <span class="tag">offline triage &middot; nothing is fetched or stored</span>
+    <span class="tag">offline triage &middot; no remote lookups</span>
   </header>
   <main class="wrap">
     {% block content %}{% endblock %}
   </main>
   <footer class="foot">
-    Attachments are hashed, never opened. Links are de-fanged and never visited.
+    Attachments are hashed and inspected without execution. Links are de-fanged and never visited.
   </footer>
 </body>
 </html>

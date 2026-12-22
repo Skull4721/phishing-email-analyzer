@@ -86,7 +86,7 @@ class Config:
         "icu",
     )
     # Only trust Authentication-Results headers stamped by these hosts. When
-    # empty, the topmost header (added by the last hop, i.e. your gateway) is used.
+    # empty, no authentication results are accepted.
     trusted_authserv_ids: tuple[str, ...] = ("mx.bluepeakfreight.test",)
     # Verdict thresholds on the 0-100 risk score.
     malicious_threshold: int = 60
@@ -94,6 +94,13 @@ class Config:
 
     @classmethod
     def from_mapping(cls, data: dict) -> Config:
+        def checked(items, key):
+            if not isinstance(items, list) or not all(
+                isinstance(v, str) and v.strip() for v in items
+            ):
+                raise ValueError(f"{key} must be a list of nonempty strings")
+            return tuple(v.strip() if key == "staff_names" else v.strip().lower() for v in items)
+
         known = {f.name for f in fields(cls)}
         unknown = set(data) - known
         if unknown:
@@ -103,15 +110,13 @@ class Config:
             if key == "brands":
                 if not isinstance(value, dict):
                     raise ValueError("brands must be a table of name = [domains]")
-                kwargs[key] = {str(k): tuple(d.lower() for d in v) for k, v in value.items()}
+                kwargs[key] = {str(k): checked(v, key) for k, v in value.items()}
             elif key.endswith("_threshold"):
-                kwargs[key] = int(value)
+                if type(value) is not int:
+                    raise ValueError(f"{key} must be an integer")
+                kwargs[key] = value
             else:
-                if not isinstance(value, list):
-                    raise ValueError(f"{key} must be a list")
-                kwargs[key] = tuple(
-                    str(v).lower() if key != "staff_names" else str(v) for v in value
-                )
+                kwargs[key] = checked(value, key)
         cfg = cls(**kwargs)
         if not 0 < cfg.suspicious_threshold < cfg.malicious_threshold <= 100:
             raise ValueError("Need 0 < suspicious_threshold < malicious_threshold <= 100")

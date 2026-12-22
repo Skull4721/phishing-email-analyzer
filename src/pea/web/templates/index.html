@@ -17,14 +17,13 @@
     <label for="raw">Paste raw message source (headers and body)</label>
     <textarea id="raw" name="raw" rows="10" spellcheck="false"
       placeholder="Received: from ...&#10;From: ...&#10;Subject: ..."></textarea>
-    <p class="hint">Limit {{ max_kib }} KiB. In Outlook: open the message, File &rarr; Save As &rarr; .eml
-      (or View &rarr; View message source).</p>
+    <p class="hint">Request limit {{ max_kib }} KiB. Large uploads may use temporary storage.</p>
     <button type="submit">Analyze</button>
   </form>
 
+  {% if samples %}
   <section class="card">
-    <h2>Try a sample</h2>
-    {% if samples %}
+    <h2>Sample messages</h2>
     <p class="hint">Synthetic emails for the fictional company Bluepeak Freight. Badges show the label each sample was written to represent, not the analyzer output.</p>
     <ul class="samples">
       {% for s in samples %}
@@ -35,9 +34,7 @@
       </li>
       {% endfor %}
     </ul>
-    {% else %}
-    <p class="hint">No sample folder found. Set PEA_SAMPLES_DIR to the repository's samples/ folder.</p>
-    {% endif %}
   </section>
+  {% endif %}
 </div>
 {% endblock %}

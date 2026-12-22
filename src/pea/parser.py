@@ -113,7 +113,7 @@ def _decode_text(part: Message, warnings: list[str]) -> str:
         text = payload.decode(charset, errors="replace")
     except Exception:
         text = payload.decode("utf-8", errors="replace")
-    return text[:MAX_BODY_CHARS]
+    return text
 
 
 _SIGNATURES: tuple[tuple[bytes, str], ...] = (
@@ -144,14 +144,17 @@ def sniff_type(payload: bytes) -> str:
     return ""
 
 
-def _inspect_zip(payload: bytes) -> tuple[tuple[str, ...], bool]:
+def _inspect_zip(payload: bytes, warnings: list[str]) -> tuple[tuple[str, ...], bool]:
     try:
         with zipfile.ZipFile(io.BytesIO(payload)) as zf:
+            if len(zf.infolist()) > MAX_ZIP_MEMBERS:
+                warnings.append("Archive member list truncated")
             infos = zf.infolist()[:MAX_ZIP_MEMBERS]
             names = tuple(i.filename for i in infos)
             encrypted = any(i.flag_bits & 0x1 for i in infos)
             return names, encrypted
     except Exception:
+        warnings.append("Archive directory unavailable")
         return (), False
 
 
@@ -179,7 +182,7 @@ def _attachment_from_part(part: Message, warnings: list[str]) -> Attachment:
     members: tuple[str, ...] = ()
     encrypted = False
     if kind == "zip":
-        members, encrypted = _inspect_zip(payload)
+        members, encrypted = _inspect_zip(payload, warnings)
     return Attachment(
         filename=filename,
         content_type=ctype,
@@ -245,6 +248,9 @@ def parse_message(data: bytes, max_bytes: int = MAX_MESSAGE_BYTES) -> ParsedEmai
         return next((v for k, v in headers if k.lower() == lname), "")
 
     from_list = parse_addresses(first("From"))
+    if sum(k.lower() == "from" for k, _ in headers) > 1 or len(from_list) != 1:
+        warnings.append("Expected one unambiguous From address")
+    remaining = MAX_BODY_CHARS
     text_parts: list[str] = []
     html_parts: list[str] = []
     attachments: list[Attachment] = []
@@ -252,22 +258,31 @@ def parse_message(data: bytes, max_bytes: int = MAX_MESSAGE_BYTES) -> ParsedEmai
         for part in _walk(msg, warnings):
             if _is_attachment(part):
                 attachments.append(_attachment_from_part(part, warnings))
-            elif part.get_content_type() == "text/html":
-                html_parts.append(_decode_text(part, warnings))
             elif part.get_content_maintype() == "text":
-                text_parts.append(_decode_text(part, warnings))
+                content = _decode_text(part, warnings)
+                if len(content) > remaining:
+                    warnings.append("Combined message text truncated")
+                dest = html_parts if part.get_content_type() == "text/html" else text_parts
+                dest.append(content[:remaining])
+                remaining = max(0, remaining - len(content))
     except Exception as exc:  # pragma: no cover - defensive; stdlib parser is lenient
         warnings.append(f"Body parsing stopped early: {type(exc).__name__}")
 
     text_body = "\n".join(text_parts)
     html_body = "\n".join(html_parts)
+    from pea.htmltext import MAX_LINKS
+
     links: list[Link] = list(html_links(html_body))
     seen = {link.href for link in links}
     for url in find_urls(text_body):
+        if len(links) >= MAX_LINKS:
+            break
         if url not in seen:
             seen.add(url)
             links.append(Link(url, "", "text"))
 
+    if len(links) >= MAX_LINKS:
+        warnings.append("Link inspection limit reached")
     return ParsedEmail(
         subject=first("Subject"),
         from_addr=from_list[0] if from_list else None,

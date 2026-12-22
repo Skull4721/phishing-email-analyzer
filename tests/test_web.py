@@ -12,7 +12,9 @@ XSS = '<script>alert("x")</script><img src=x onerror=alert(1)>'
 
 @pytest.fixture
 def client():
-    return TestClient(create_app(Config(), max_bytes=64 * 1024, samples_dir=SAMPLES))
+    return TestClient(
+        create_app(Config(), max_bytes=64 * 1024, samples_dir=SAMPLES), base_url="http://localhost"
+    )
 
 
 def test_index_lists_samples_and_sets_security_headers(client):
@@ -85,7 +87,7 @@ def test_upload_over_limit_rejected_by_content_length(client):
 
 def test_upload_over_limit_rejected_when_streamed():
     app = create_app(Config(), max_bytes=1024, samples_dir=SAMPLES)
-    client = TestClient(app)
+    client = TestClient(app, base_url="http://localhost")
 
     def chunks():
         for _ in range(10):
@@ -126,8 +128,8 @@ def test_healthz_and_no_docs(client):
 
 
 def test_missing_samples_dir(tmp_path):
-    client = TestClient(create_app(Config(), samples_dir=tmp_path))
-    assert "No sample folder found" in client.get("/").text
+    client = TestClient(create_app(Config(), samples_dir=tmp_path), base_url="http://localhost")
+    assert "Sample messages" not in client.get("/").text
     (tmp_path / "manifest.json").write_text("{not json")
-    client = TestClient(create_app(Config(), samples_dir=tmp_path))
+    client = TestClient(create_app(Config(), samples_dir=tmp_path), base_url="http://localhost")
     assert client.get("/").status_code == 200

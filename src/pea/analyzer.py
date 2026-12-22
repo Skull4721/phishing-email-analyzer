@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+from dataclasses import replace
+from email.errors import MessageError
+
 from pea.config import Config
 from pea.detectors import ALL_DETECTORS
 from pea.domains import defang_email, defang_url
@@ -21,6 +24,18 @@ def run_detectors(email: ParsedEmail, cfg: Config) -> list[Finding]:
 def analyze_parsed(email: ParsedEmail, cfg: Config) -> Report:
     findings = run_detectors(email, cfg)
     score = score_findings(findings)
+    if email.parse_warnings:
+        score = max(score, cfg.suspicious_threshold)
+        findings.append(
+            Finding(
+                "META-INCOMPLETE",
+                Category.HEADERS,
+                "Manual review required",
+                0,
+                "Parsing warnings prevent a low-risk verdict.",
+                tuple(email.parse_warnings),
+            )
+        )
     verdict = verdict_for(score, cfg)
     summary = {
         "subject": email.subject,
@@ -72,20 +87,35 @@ def analyze_parsed(email: ParsedEmail, cfg: Config) -> Report:
 def analyze_bytes(data: bytes, cfg: Config | None = None, unwrap: bool = True) -> Report:
     """Analyze a raw message. ``unwrap`` analyzes the original inside a report-forward."""
     cfg = cfg or Config()
-    note: Finding | None = None
-    if unwrap:
-        inner = extract_forwarded_original(data)
-        if inner:
-            data = inner
-            note = Finding(
-                "META-UNWRAPPED",
-                Category.HEADERS,
-                "Analyzed the attached original email",
-                0,
-                "The file was a report/forward wrapper with one attached email, so the "
-                "attached original was analyzed instead of the wrapper.",
+    try:
+        outer = parse_message(data)
+        embedded = sum(a.content_type == "message/rfc822" for a in outer.attachments)
+        inner = extract_forwarded_original(data) if unwrap and embedded == 1 else None
+        if embedded and not inner:
+            outer = replace(
+                outer, parse_warnings=(*outer.parse_warnings, "Attached mail needs review")
             )
-    report = analyze_parsed(parse_message(data), cfg)
-    if note:
-        report.findings.append(note)
+        wrapper = analyze_parsed(outer, cfg)
+        if not inner:
+            return wrapper
+        original = analyze_bytes(inner, cfg, unwrap=False)
+    except (RecursionError, LookupError, MessageError, OverflowError) as exc:
+        raise ValueError("Cannot parse this message safely") from exc
+
+    report, other, shown = (
+        (wrapper, original, "wrapper")
+        if wrapper.score > original.score
+        else (original, wrapper, "attached message")
+    )
+    report.summary["other_message"] = other.summary
+    report.findings.append(
+        Finding(
+            "META-UNWRAPPED",
+            Category.HEADERS,
+            "Wrapper and attached message checked separately",
+            0,
+            f"Wrapper score {wrapper.score}, attached message score {original.score}. "
+            f"Showing the {shown}. Review both before taking action.",
+        )
+    )
     return report

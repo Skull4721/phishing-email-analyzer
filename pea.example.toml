@@ -1,8 +1,5 @@
 # Example configuration for phishing-email-analyzer.
-# Copy to pea.toml, edit for your organisation, then:
-#   pea analyze message.eml --config pea.toml
-# or set PEA_CONFIG=pea.toml for the CLI and the web app.
-# Any key you leave out keeps its built-in (demo) default.
+# Empty gateway lists disable authentication evidence.
 
 # Domains your organisation sends mail from.
 internal_domains = ["corp.example"]
@@ -20,7 +17,7 @@ known_domains = ["corp.example", "payroll-vendor.example", "news-source.example"
 service_domains = ["fileshare.example"]
 
 # Hostnames that stamp Authentication-Results you trust (your own MX / gateway).
-# Leave empty to trust only the topmost header.
+# Only the first result header is considered.
 trusted_authserv_ids = ["mx.corp.example"]
 
 # Verdict thresholds on the 0-100 score.

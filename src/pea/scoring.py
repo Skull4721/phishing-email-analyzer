@@ -64,17 +64,16 @@ def recommend_actions(email: ParsedEmail, findings: list[Finding], verdict: Verd
 
     if verdict is Verdict.LIKELY_SAFE:
         return [
-            "Thank the reporter and tell them the message looks legitimate.",
-            "No containment needed. If they still feel unsure, confirm with the sender "
-            "using a contact method you already have.",
+            "A low score cannot prove that a message is legitimate.",
+            "Confirm unexpected requests with the sender using a contact method you already have.",
         ]
 
     actions: list[str] = []
     if verdict is Verdict.MALICIOUS:
         actions += [
-            "Block the sender address and domain at the mail gateway.",
+            "Hold the message for analyst review. Verify the sender independently.",
             "Search all mailboxes for this message (by Message-ID, sender and subject) and "
-            "purge every copy.",
+            "verify matches before any removal.",
         ]
     else:
         actions += [
@@ -85,21 +84,21 @@ def recommend_actions(email: ParsedEmail, findings: list[Finding], verdict: Verd
         Category.LINKS in cats or creds or (Category.LOOKALIKE in cats and bool(email.links))
     )
     if link_risk:
-        actions.append("Block the linked domains and URLs at the web proxy / DNS filter.")
+        actions.append("Confirm the affected URLs before considering targeted filtering.")
         actions.append(
-            "Check proxy logs for anyone who visited the links. For each user who clicked: "
+            "Check proxy logs for anyone who visited the links. If credentials were exposed, "
             "reset their password, revoke active sessions and tokens, and review MFA "
             "devices and mailbox forwarding rules."
         )
     if Category.ATTACHMENTS in cats:
-        actions.append("Add the attachment SHA-256 hashes to the EDR/antivirus block list.")
+        actions.append("Check attachment SHA-256 hashes against approved incident records.")
         actions.append(
-            "If anyone opened the attachment: isolate the device from the network and run "
+            "If execution is confirmed, follow incident procedures to isolate the device and run "
             "a full EDR scan before reconnecting it."
         )
     if bec:
         actions.append(
-            "Alert finance/payroll: do not pay, buy gift cards or change bank details based "
+            "Alert finance. Do not pay, buy gift cards or change bank details based "
             "on this request. Verify by phone using a number already on file."
         )
         actions.append(
@@ -111,5 +110,5 @@ def recommend_actions(email: ParsedEmail, findings: list[Finding], verdict: Verd
         )
     if "HDR-STAFF-IMPERSONATION" in rules:
         actions.append("Warn the impersonated staff member and their team about the attempt.")
-    actions.append("Reply to the reporter: thank them and tell them not to interact further.")
+    actions.append("Ask the reporter to avoid further interaction.")
     return actions

@@ -179,7 +179,7 @@ def check_display_name(email: ParsedEmail, cfg: Config) -> list[Finding]:
 # ------------------------------------------------------------- authentication
 
 
-_RESULT_RE = re.compile(r"\b(spf|dkim|dmarc)\s*=\s*([a-z]+)", re.IGNORECASE)
+_RESULT_RE = re.compile(r"(?:^|;)\s*(spf|dkim|dmarc)\s*=\s*([a-z]+)", re.IGNORECASE)
 _AUTH_WEIGHTS = {
     "dmarc": {"fail": 30, "none": 6, "temperror": 4, "permerror": 8},
     "spf": {"fail": 15, "softfail": 8, "none": 4, "neutral": 4, "permerror": 6, "temperror": 2},
@@ -197,7 +197,8 @@ def parse_authentication_results(value: str) -> tuple[str, dict[str, str]]:
 
     Only the first result per method is kept, as RFC 8601 lists them in order.
     """
-    authserv = value.split(";", 1)[0].strip().split()[0].lower() if value.strip() else ""
+    parts = value.partition(";")[0].split()
+    authserv = parts[0].lower() if parts else ""
     results: dict[str, str] = {}
     body = value.split(";", 1)[1] if ";" in value else ""
     for method, result in _RESULT_RE.findall(body):
@@ -205,32 +206,14 @@ def parse_authentication_results(value: str) -> tuple[str, dict[str, str]]:
     return authserv, results
 
 
-def _received_spf(email: ParsedEmail) -> str:
-    values = email.header_values("Received-SPF")
-    if not values:
-        return ""
-    return values[0].strip().split()[0].lower() if values[0].strip() else ""
-
-
 def trusted_auth_results(email: ParsedEmail, cfg: Config) -> tuple[dict[str, str], str, bool]:
-    """Pick the authentication results we can trust.
-
-    Returns (results, source, had_any_ar_header). Results stamped by a host that
-    is not in ``trusted_authserv_ids`` are ignored, because the sender can write
-    any Authentication-Results header they like before the message reaches you.
-    """
-    ar_values = email.header_values("Authentication-Results")
-    for value in ar_values:  # topmost (newest) first
-        authserv, results = parse_authentication_results(value)
-        trusted = not cfg.trusted_authserv_ids or authserv in cfg.trusted_authserv_ids
-        if trusted and results:
-            return results, authserv, True
-        if not cfg.trusted_authserv_ids:
-            break
-    spf = _received_spf(email)
-    if spf:
-        return {"spf": spf}, "Received-SPF", bool(ar_values)
-    return {}, "", bool(ar_values)
+    """Only consider the outermost result from a configured receiving host."""
+    values = email.header_values("Authentication-Results")
+    if values:
+        source, results = parse_authentication_results(values[0])
+        if source and source in cfg.trusted_authserv_ids and results:
+            return results, source, True
+    return {}, "", bool(values)
 
 
 def check_authentication(email: ParsedEmail, cfg: Config) -> list[Finding]:
@@ -238,9 +221,8 @@ def check_authentication(email: ParsedEmail, cfg: Config) -> list[Finding]:
     ar_values = had_ar
     if not chosen:
         detail = (
-            "Authentication-Results headers exist, but none came from a server you trust "
-            f"({', '.join(cfg.trusted_authserv_ids)}), so they could have been forged by the "
-            "sender."
+            "The first Authentication-Results header lacks a recognized gateway or usable "
+            "results. Later claims are ignored because they could have been forged."
             if ar_values
             else "There is no Authentication-Results header at all."
         )

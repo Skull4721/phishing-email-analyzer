@@ -80,8 +80,8 @@ def test_actions_malicious_cover_each_category():
     ]
     text = " ".join(recommend_actions(email, findings, Verdict.MALICIOUS))
     for phrase in (
-        "Block the sender",
-        "purge",
+        "Verify the sender",
+        "verify matches",
         "reset their password",
         "SHA-256",
         "isolate the device",

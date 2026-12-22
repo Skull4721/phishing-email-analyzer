@@ -110,18 +110,18 @@ class TestAuthentication:
         assert rule_ids(findings) == {"AUTH-MISSING"}
         assert "could have been forged" in findings[0].explanation
 
-    def test_without_trusted_list_uses_topmost(self):
+    def test_empty_list_disables_trust(self):
         cfg = Config(trusted_authserv_ids=())
         email = parse(
             auth=None,
             extra={"Authentication-Results": "anyhost.test; spf=pass; dkim=pass; dmarc=fail"},
         )
-        assert "AUTH-DMARC-FAIL" in rule_ids(check_authentication(email, cfg))
+        assert "AUTH-MISSING" in rule_ids(check_authentication(email, cfg))
 
-    def test_received_spf_fallback(self, cfg):
+    def test_received_spf_ignored(self, cfg):
         email = parse(auth=None, extra={"Received-SPF": "fail (domain does not designate)"})
         findings = rule_ids(check_authentication(email, cfg))
-        assert "AUTH-SPF-FAIL" in findings
+        assert "AUTH-MISSING" in findings
 
 
 class TestReceivedChain:
